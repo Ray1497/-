@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>繪圖委託 | Commission</title>
+  <style>
+    :root {
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-main: #2d3436;
+      --text-sub: #636e72;
+      --accent: #6c5ce7;
+      --accent-hover: #5649c0;
+      --border: #e9ecef;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* 導覽列 */
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 0.5rem 1rem;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    /* 主要內容區 */
+    main {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      min-height: 70vh;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 通用卡片與標題 */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      margin-bottom: 1.5rem;
+    }
+
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--text-main); }
+    p { color: var(--text-sub); margin-bottom: 1rem; }
+
+    /* 主頁 Hero */
+    .hero {
+      text-align: center;
+      padding: 3rem 1.5rem;
+    }
+
+    .status-badge {
+      display: inline-block;
+      background-color: #e8f8f5;
+      color: #00b894;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background-color: var(--accent);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* 價目表網格 */
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .price-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .price-tag {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0.5rem 0 1rem;
+    }
+
+    .price-card ul {
+      list-style: none;
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+      flex-grow: 1;
+    }
+
+    .price-card ul li {
+      margin-bottom: 0.4rem;
+    }
+
+    .price-card ul li::before {
+      content: "• ";
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    /* 作品集網格 */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .gallery-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .gallery-placeholder {
+      height: 220px;
+      background-color: #dfe6e9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #636e72;
+      font-size: 0.9rem;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-caption {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    /* 社群連結列表 */
+    .social-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .social-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 500;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .social-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .social-handle {
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      font-weight: 400;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-sub);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav>
+      <div class="logo" onclick="switchTab('home')">我的繪圖委託所</div>
+      <div class="nav-links">
+        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">主頁</button>
+        <button class="nav-btn" data-tab="pricing" onclick="switchTab('pricing')">價目表</button>
+        <button class="nav-btn" data-tab="portfolio" onclick="switchTab('portfolio')">作品集</button>
+        <button class="nav-btn" data-tab="socials" onclick="switchTab('socials')">社群連結</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 主頁 -->
+    <section id="home" class="tab-content active">
+      <div class="card hero">
+        <span class="status-badge">● 委託開放中</span>
+        <h1>歡迎來到我的繪圖委託頁</h1>
+        <p>擅長日系插畫、人物頭像與角色設計。<br>請先閱讀委託須知，確認後即可透過社群私訊聯繫我。</p>
+        <button class="btn-primary" onclick="switchTab('pricing')">查看價目表</button>
+      </div>
+
+      <div class="card">
+        <h2>委託流程</h2>
+        <p>1. <strong>私訊洽談</strong>：提供角色設定、動作需求與用途。<br>
+           2. <strong>草稿確認</strong>：提供 1～2 次小幅修改機會。<br>
+           3. <strong>確認完稿與匯款</strong>：完稿後交付高解析度 PNG 檔案（可附透明背景）。</p>
+      </div>
+    </section>
+
+    <!-- 價目表 -->
+    <section id="pricing" class="tab-content">
+      <h2>委託價目表</h2>
+      <p>以下為基礎價格，實際報價會視角色複雜度、配件或背景需求調整。</p>
+      
+      <div class="price-grid">
+        <div class="price-card">
+          <h3>頭像 / 大頭貼</h3>
+          <div class="price-tag">NT$ 500</div>
+          <ul>
+            <li>胸上構圖（1:1 正方形）</li>
+            <li>單色或簡單背景</li>
+            <li>交付尺寸：1500 × 1500 px</li>
+            <li>工期：約 3～5 天</li>
+          </ul>
+          <button class="btn-primary" onclick="switchTab('socials')">前往聯繫</button>
+        </div>
+
+        <div class="price-card">
+          <h3>半身插畫</h3>
+          <div class="price-tag">NT$ 1,000</div>
+          <ul>
+            <li>腰部以上構圖</li>
+            <li>含基本光影與簡單背景</li>
+            <li>可選擇附贈去背檔</li>
+            <li>工期：約 7 天</li>
+          </ul>
+          <button class="btn-primary" onclick="switchTab('socials')">前往聯繫</button>
+        </div>
+
+        <div class="price-card">
+          <h3>全身立繪</h3>
+          <div class="price-tag">NT$ 1,600</div>
+          <ul>
+            <li>完整角色全身設計或完稿</li>
+            <li>透明背景 PNG 檔</li>
+            <li>複雜服裝/道具另計</li>
+            <li>工期：約 10～14 天</li>
+          </ul>
+          <button class="btn-primary" onclick="switchTab('socials')">前往聯繫</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 作品集 -->
+    <section id="portfolio" class="tab-content">
+      <h2>作品集</h2>
+      <p>以下為過往創作與委託範例（之後可直接將 <code>div.gallery-placeholder</code> 換成 <code>&lt;img src="圖片網址"&gt;</code>）。</p>
+
+      <div class="gallery-grid">
+        <div class="gallery-item">
+          <div class="gallery-placeholder">圖片範例 1</div>
+          <div class="gallery-caption">頭像委託｜日系清爽風格</div>
+        </div>
+        <div class="gallery-item">
+          <div class="gallery-placeholder">圖片範例 2</div>
+          <div class="gallery-caption">半身插畫｜人物光影練習</div>
+        </div>
+        <div class="gallery-item">
+          <div class="gallery-placeholder">圖片範例 3</div>
+          <div class="gallery-caption">全身立繪｜原創角色設計</div>
+        </div>
+        <div class="gallery-item">
+          <div class="gallery-placeholder">圖片範例 4</div>
+          <div class="gallery-caption">二創插畫｜動態構圖</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 社群連結 -->
+    <section id="socials" class="tab-content">
+      <div class="card" style="text-align: center;">
+        <h2>其他社群與聯繫方式</h2>
+        <p>有任何委託需求或問題，歡迎直接到以下平台找我！</p>
+      </div>
+
+      <div class="social-list">
+        <a href="https://twitter.com" target="_blank" class="social-link">
+          <span>X (Twitter)</span>
+          <span class="social-handle">@your_handle →</span>
+        </a>
+        <a href="https://instagram.com" target="_blank" class="social-link">
+          <span>Instagram</span>
+          <span class="social-handle">@your_handle →</span>
+        </a>
+        <a href="https://www.pixiv.net" target="_blank" class="social-link">
+          <span>Pixiv</span>
+          <span class="social-handle">你的畫師名稱 →</span>
+        </a>
+        <a href="mailto:example@email.com" class="social-link">
+          <span>Email</span>
+          <span class="social-handle">example@email.com →</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 我的繪圖委託所 | All Rights Reserved.
+  </footer>
+
+  <script>
+    function switchTab(tabId) {
+      // 隱藏所有分頁
+      const contents = document.querySelectorAll('.tab-content');
+      contents.forEach(section => section.classList.remove('active'));
+
+      // 移除所有按鈕的 active 樣式
+      const buttons = document.querySelectorAll('.nav-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+
+      // 顯示目標分頁與高亮按鈕
+      document.getElementById(tabId).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+
+      // 切換分頁時自動回到頂部
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+
+</body>
+</html>
